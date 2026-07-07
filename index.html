@@ -1,1 +1,573 @@
 
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Quiz Saúde Reprodutiva</title>
+  <style>
+    :root {
+      --bg: #f4fbf8;
+      --card: #ffffff;
+      --primary: #176b5b;
+      --primary-dark: #0f4d42;
+      --accent: #dff3ec;
+      --text: #1f2d2a;
+      --muted: #52615e;
+      --success: #19764c;
+      --error: #a83232;
+      --focus: #ffb703;
+      --border: #cfe5dc;
+      --font-size: 18px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: Arial, Helvetica, sans-serif;
+      font-size: var(--font-size);
+      background: linear-gradient(135deg, #eefaf5, #f9fffc);
+      color: var(--text);
+      line-height: 1.6;
+    }
+
+    body.dark {
+      --bg: #101c19;
+      --card: #182824;
+      --primary: #8ee0c6;
+      --primary-dark: #b4f3df;
+      --accent: #203a34;
+      --text: #f2fff9;
+      --muted: #c4d6d0;
+      --border: #31554c;
+    }
+
+    .container {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 24px;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 24px;
+    }
+
+    h1 {
+      color: var(--primary-dark);
+      font-size: 2.1rem;
+      margin-bottom: 8px;
+    }
+
+    .subtitle {
+      color: var(--muted);
+      max-width: 760px;
+      margin: 0 auto;
+    }
+
+    .card {
+      background: var(--card);
+      border: 2px solid var(--border);
+      border-radius: 24px;
+      padding: 28px;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.08);
+    }
+
+    .top-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 20px;
+      align-items: center;
+    }
+
+    .badge {
+      background: var(--accent);
+      color: var(--primary-dark);
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-weight: bold;
+    }
+
+    .accessibility {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      justify-content: center;
+      margin: 18px 0;
+    }
+
+    button {
+      border: none;
+      border-radius: 14px;
+      padding: 12px 18px;
+      font-size: 1rem;
+      font-weight: bold;
+      cursor: pointer;
+      background: var(--primary);
+      color: white;
+      transition: transform 0.15s ease, background 0.15s ease;
+    }
+
+    button:hover {
+      background: var(--primary-dark);
+      transform: translateY(-1px);
+    }
+
+    button:focus {
+      outline: 4px solid var(--focus);
+      outline-offset: 3px;
+    }
+
+    .secondary {
+      background: #e8f4ef;
+      color: #114d42;
+      border: 2px solid var(--border);
+    }
+
+    body.dark .secondary {
+      background: #203a34;
+      color: #f2fff9;
+    }
+
+    .question {
+      font-size: 1.35rem;
+      font-weight: bold;
+      margin: 18px 0;
+    }
+
+    .answers {
+      display: grid;
+      gap: 12px;
+      margin: 20px 0;
+    }
+
+    .answer-btn {
+      text-align: left;
+      background: #f7fcfa;
+      color: var(--text);
+      border: 2px solid var(--border);
+      border-radius: 18px;
+    }
+
+    body.dark .answer-btn {
+      background: #13231f;
+    }
+
+    .answer-btn.correct {
+      border-color: var(--success);
+      background: #e3f7ed;
+    }
+
+    .answer-btn.wrong {
+      border-color: var(--error);
+      background: #fde8e8;
+    }
+
+    body.dark .answer-btn.correct {
+      background: #173b2b;
+    }
+
+    body.dark .answer-btn.wrong {
+      background: #3b1e1e;
+    }
+
+    .feedback {
+      margin-top: 18px;
+      padding: 18px;
+      border-radius: 18px;
+      background: var(--accent);
+      border-left: 8px solid var(--primary);
+      display: none;
+    }
+
+    .feedback.show {
+      display: block;
+    }
+
+    .navigation {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      margin-top: 22px;
+      flex-wrap: wrap;
+    }
+
+    .progress {
+      width: 100%;
+      height: 16px;
+      background: var(--accent);
+      border-radius: 999px;
+      overflow: hidden;
+      margin: 18px 0;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--primary);
+      transition: width 0.3s ease;
+    }
+
+    .result {
+      text-align: center;
+      display: none;
+    }
+
+    .result h2 {
+      color: var(--primary-dark);
+      font-size: 2rem;
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      border: 0;
+    }
+
+    footer {
+      text-align: center;
+      margin-top: 22px;
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    @media (max-width: 600px) {
+      :root {
+        --font-size: 17px;
+      }
+
+      .container {
+        padding: 14px;
+      }
+
+      .card {
+        padding: 20px;
+      }
+
+      h1 {
+        font-size: 1.7rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>Quiz Educativo: Saúde Reprodutiva</h1>
+      <p class="subtitle">
+        Atividade extensionista de Ciências Biológicas sobre prevenção, autocuidado,
+        consentimento e busca por serviços de saúde.
+      </p>
+    </header>
+
+    <div class="accessibility" aria-label="Recursos de acessibilidade">
+      <button class="secondary" onclick="increaseFont()">A+</button>
+      <button class="secondary" onclick="decreaseFont()">A-</button>
+      <button class="secondary" onclick="toggleDarkMode()">Modo escuro</button>
+      <button class="secondary" onclick="toggleSound()" id="soundBtn">Som: ligado</button>
+    </div>
+
+    <main class="card" role="main">
+      <section id="quizArea">
+        <div class="top-bar">
+          <span class="badge" id="questionCounter">Pergunta 1 de 10</span>
+          <span class="badge" id="scoreCounter">Pontuação: 0</span>
+        </div>
+
+        <div class="progress" aria-label="Progresso do quiz">
+          <div class="progress-fill" id="progressFill"></div>
+        </div>
+
+        <p class="question" id="questionText"></p>
+
+        <div class="answers" id="answersBox"></div>
+
+        <div class="feedback" id="feedbackBox" aria-live="polite"></div>
+
+        <div class="navigation">
+          <button onclick="restartQuiz()">Reiniciar</button>
+          <button onclick="nextQuestion()" id="nextBtn" disabled>Próxima</button>
+        </div>
+      </section>
+
+      <section class="result" id="resultArea" aria-live="polite">
+        <h2>Resultado final</h2>
+        <p id="finalScore"></p>
+        <p id="finalMessage"></p>
+        <button onclick="restartQuiz()">Jogar novamente</button>
+      </section>
+    </main>
+
+    <footer>
+      Conteúdo educativo. Em caso de dúvidas ou sintomas, procure uma unidade de saúde.
+    </footer>
+  </div>
+
+  <audio id="clickSound" src="assets/audio/clique.mp3"></audio>
+  <audio id="successSound" src="assets/audio/sucesso.mp3"></audio>
+  <audio id="errorSound" src="assets/audio/erro.mp3"></audio>
+  <audio id="victorySound" src="assets/audio/vitoria.mp3"></audio>
+
+  <script>
+    const questions = [
+      {
+        question: "Qual é uma função geral do sistema reprodutor humano?",
+        answers: [
+          "Produzir células reprodutivas e participar da reprodução",
+          "Controlar apenas a respiração",
+          "Bombear sangue para o corpo",
+          "Produzir apenas energia muscular"
+        ],
+        correct: 0,
+        explanation: "O sistema reprodutor participa da produção de gametas, hormônios e processos relacionados à reprodução."
+      },
+      {
+        question: "O que são IST?",
+        answers: [
+          "Infecções que podem ser transmitidas principalmente por contato sexual",
+          "Doenças causadas apenas por alimentos",
+          "Infecções que aparecem somente na infância",
+          "Alterações sempre visíveis na pele"
+        ],
+        correct: 0,
+        explanation: "IST são infecções sexualmente transmissíveis. Algumas podem não apresentar sintomas, por isso a prevenção e os exames são importantes."
+      },
+      {
+        question: "Qual medida ajuda a reduzir o risco de IST e gravidez não planejada?",
+        answers: [
+          "Uso correto de preservativo",
+          "Compartilhar objetos pessoais",
+          "Evitar consultas de rotina",
+          "Usar medicamentos sem orientação"
+        ],
+        correct: 0,
+        explanation: "O preservativo, quando usado corretamente, ajuda na prevenção de IST e também reduz o risco de gravidez não planejada."
+      },
+      {
+        question: "Por que a vacinação é importante na saúde reprodutiva?",
+        answers: [
+          "Pode prevenir infecções relacionadas a problemas futuros, como HPV e hepatite B",
+          "Substitui todos os exames preventivos",
+          "Impede qualquer tipo de doença",
+          "Serve apenas para crianças pequenas"
+        ],
+        correct: 0,
+        explanation: "Vacinas como HPV e hepatite B são importantes estratégias de prevenção, mas não substituem exames e acompanhamento em saúde."
+      },
+      {
+        question: "Qual é um exemplo de exame preventivo importante?",
+        answers: [
+          "Consulta e exames indicados por profissionais de saúde, como preventivo ginecológico",
+          "Automedicação quando há dor",
+          "Esperar sintomas graves aparecerem",
+          "Pesquisar apenas na internet"
+        ],
+        correct: 0,
+        explanation: "Exames preventivos ajudam a identificar alterações cedo e devem ser orientados por profissionais de saúde."
+      },
+      {
+        question: "Qual sinal merece atenção e busca por serviço de saúde?",
+        answers: [
+          "Dor persistente, feridas, corrimentos incomuns ou sangramentos fora do esperado",
+          "Ter dúvidas sobre o próprio corpo",
+          "Usar preservativo",
+          "Fazer vacinação"
+        ],
+        correct: 0,
+        explanation: "Sinais persistentes ou incomuns devem ser avaliados. Procurar ajuda cedo favorece o cuidado e a prevenção."
+      },
+      {
+        question: "O que faz parte do autocuidado em saúde reprodutiva?",
+        answers: [
+          "Informar-se, fazer consultas, prevenir IST e respeitar o próprio corpo",
+          "Ignorar sintomas por vergonha",
+          "Usar receitas de conhecidos",
+          "Evitar conversar com profissionais"
+        ],
+        correct: 0,
+        explanation: "Autocuidado envolve informação confiável, prevenção, acompanhamento profissional e respeito aos limites pessoais."
+      },
+      {
+        question: "O que significa consentimento?",
+        answers: [
+          "Acordo livre, claro e respeitoso entre as pessoas envolvidas",
+          "Silêncio obrigatório",
+          "Pressão para aceitar algo",
+          "Uma decisão que não pode mudar"
+        ],
+        correct: 0,
+        explanation: "Consentimento deve ser livre, informado e pode ser retirado a qualquer momento. Respeito é essencial."
+      },
+      {
+        question: "Quando procurar um serviço de saúde?",
+        answers: [
+          "Para prevenção, dúvidas, sintomas, vacinação, exames ou orientação",
+          "Somente em situações muito graves",
+          "Apenas quando outra pessoa manda",
+          "Nunca, se não houver dor"
+        ],
+        correct: 0,
+        explanation: "Serviços de saúde também servem para prevenção e orientação, não apenas para situações graves."
+      },
+      {
+        question: "Qual atitude demonstra prevenção responsável?",
+        answers: [
+          "Conversar, usar preservativo, manter vacinação e buscar informação confiável",
+          "Confiar apenas em boatos",
+          "Evitar exames por medo",
+          "Compartilhar medicamentos"
+        ],
+        correct: 0,
+        explanation: "Prevenção responsável combina diálogo, cuidado, vacinação, preservativos, exames e acesso a informações seguras."
+      }
+    ];
+
+    let currentQuestion = 0;
+    let score = 0;
+    let answered = false;
+    let soundEnabled = true;
+    let fontSize = 18;
+
+    const questionText = document.getElementById("questionText");
+    const answersBox = document.getElementById("answersBox");
+    const feedbackBox = document.getElementById("feedbackBox");
+    const questionCounter = document.getElementById("questionCounter");
+    const scoreCounter = document.getElementById("scoreCounter");
+    const nextBtn = document.getElementById("nextBtn");
+    const progressFill = document.getElementById("progressFill");
+    const quizArea = document.getElementById("quizArea");
+    const resultArea = document.getElementById("resultArea");
+    const finalScore = document.getElementById("finalScore");
+    const finalMessage = document.getElementById("finalMessage");
+
+    function playSound(id) {
+      if (!soundEnabled) return;
+      const audio = document.getElementById(id);
+      audio.currentTime = 0;
+      audio.play().catch(() => {});
+    }
+
+    function loadQuestion() {
+      answered = false;
+      nextBtn.disabled = true;
+      feedbackBox.classList.remove("show");
+      feedbackBox.innerHTML = "";
+
+      const q = questions[currentQuestion];
+
+      questionText.textContent = q.question;
+      questionCounter.textContent = `Pergunta ${currentQuestion + 1} de ${questions.length}`;
+      scoreCounter.textContent = `Pontuação: ${score}`;
+      progressFill.style.width = `${((currentQuestion) / questions.length) * 100}%`;
+
+      answersBox.innerHTML = "";
+
+      q.answers.forEach((answer, index) => {
+        const btn = document.createElement("button");
+        btn.className = "answer-btn";
+        btn.textContent = answer;
+        btn.onclick = () => checkAnswer(index, btn);
+        answersBox.appendChild(btn);
+      });
+    }
+
+    function checkAnswer(selectedIndex, button) {
+      if (answered) return;
+
+      playSound("clickSound");
+      answered = true;
+
+      const q = questions[currentQuestion];
+      const allButtons = document.querySelectorAll(".answer-btn");
+
+      allButtons.forEach((btn, index) => {
+        btn.disabled = true;
+        if (index === q.correct) btn.classList.add("correct");
+      });
+
+      if (selectedIndex === q.correct) {
+        score++;
+        button.classList.add("correct");
+        feedbackBox.innerHTML = `<strong>Resposta correta!</strong><br>${q.explanation}`;
+        playSound("successSound");
+      } else {
+        button.classList.add("wrong");
+        feedbackBox.innerHTML = `<strong>Resposta incorreta.</strong><br>${q.explanation}`;
+        playSound("errorSound");
+      }
+
+      feedbackBox.classList.add("show");
+      scoreCounter.textContent = `Pontuação: ${score}`;
+      nextBtn.disabled = false;
+    }
+
+    function nextQuestion() {
+      currentQuestion++;
+
+      if (currentQuestion < questions.length) {
+        loadQuestion();
+      } else {
+        showResult();
+      }
+    }
+
+    function showResult() {
+      quizArea.style.display = "none";
+      resultArea.style.display = "block";
+      progressFill.style.width = "100%";
+      playSound("victorySound");
+
+      finalScore.textContent = `Você acertou ${score} de ${questions.length} perguntas.`;
+
+      if (score >= 8) {
+        finalMessage.textContent = "Excelente participação! Você demonstrou ótimo conhecimento sobre prevenção e autocuidado.";
+      } else if (score >= 5) {
+        finalMessage.textContent = "Boa participação! Continue revisando os temas e buscando informações confiáveis.";
+      } else {
+        finalMessage.textContent = "Você participou, e isso já é importante. Reforce os conteúdos e converse com profissionais de saúde quando tiver dúvidas.";
+      }
+    }
+
+    function restartQuiz() {
+      currentQuestion = 0;
+      score = 0;
+      quizArea.style.display = "block";
+      resultArea.style.display = "none";
+      loadQuestion();
+    }
+
+    function increaseFont() {
+      fontSize += 2;
+      document.documentElement.style.setProperty("--font-size", fontSize + "px");
+    }
+
+    function decreaseFont() {
+      if (fontSize > 14) {
+        fontSize -= 2;
+        document.documentElement.style.setProperty("--font-size", fontSize + "px");
+      }
+    }
+
+    function toggleDarkMode() {
+      document.body.classList.toggle("dark");
+    }
+
+    function toggleSound() {
+      soundEnabled = !soundEnabled;
+      document.getElementById("soundBtn").textContent = soundEnabled ? "Som: ligado" : "Som: desligado";
+    }
+
+    loadQuestion();
+  </script>
+</body>
+</html>
